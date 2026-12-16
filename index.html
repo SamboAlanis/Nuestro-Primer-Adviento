@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestro primer calendario de adviento</title>
+<!--
+CÓMO PERSONALIZAR (todo está en el bloque "EDITA AQUÍ", al final)
+1. Textos: cambia "titulo" y "texto" de cada día. Usa \n para saltos de línea.
+2. Fotos: crea una carpeta "fotos" junto a index.html y escribe foto:"fotos/playa.jpg".
+   Cuida mayúsculas y extensión. Ideal: menos de 400 KB cada una.
+3. Canciones: pega el enlace de Spotify o YouTube en "cancion".
+4. Cupones: escribe la experiencia en "cupon".
+5. Fotos actuales: fotos/dia15-sushi.jpg y fotos/dia19-nosotros.jpg.
+6. VISTA_PREVIA debe quedar en false al publicar.
+
+PUBLICAR EN GITHUB PAGES
+Crea un repositorio, sube index.html y la carpeta fotos, entra a Settings > Pages,
+elige "Deploy from a branch", rama main, carpeta /(root) y guarda.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8f3ea;--card:#fffcf7;--rose:#d9aeb0;--soft:#efdcda;--wine:#6b1f33;--ink:#3d2b2e;--gold:#a98545;--head:#6b1f33;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#241318;--card:#321b22;--soft:#4a2932;--ink:#f1e5df;--head:#efc9ca;--gold:#d3b478}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#241318;--card:#321b22;--soft:#4a2932;--ink:#f1e5df;--head:#efc9ca;--gold:#d3b478}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:300 1rem/1.65 var(--sans);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:860px;margin:auto;padding:0 20px 56px}
+header{text-align:center;padding:56px 0 40px}
+header i{color:var(--gold);font-style:normal;letter-spacing:.8em}
+h1{font:500 clamp(2.6rem,11vw,4.6rem)/1 var(--serif);color:var(--head);max-width:11em;margin:14px auto 18px;text-wrap:balance}
+header p{max-width:32ch;margin:auto}
+#estado{margin-top:14px;font:italic 500 1.25rem var(--serif);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.dia{position:relative;aspect-ratio:4/3.4;border:1px solid var(--rose);border-radius:6px;background:var(--card);color:var(--head);cursor:pointer;overflow:hidden;perspective:600px;transition:transform .25s}
+.dia:hover{transform:translateY(-3px)}
+.dia::before{content:"";position:absolute;inset:0 0 45%;background:var(--soft);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s}
+.dia.abriendo::before{transform:rotateX(180deg)}
+.dia b{position:absolute;inset:auto 0 24px;font:500 2.6rem/1 var(--serif)}
+.dia small{position:absolute;inset:auto 0 6px;font:400 .72rem var(--sans)}
+.dia.visto::after{content:"♥";position:absolute;top:8px;right:10px;color:var(--wine)}
+.dia.cerrado{cursor:default;border-style:dashed;background:transparent}
+.dia.cerrado::before{opacity:.4}.dia.cerrado b{opacity:.55}.dia.cerrado:hover{transform:none}
+.dia.final{grid-column:1/-1;aspect-ratio:2/1;background:#6b1f33;color:#f8ecd9;border:2px solid #c6a15e}
+.dia.final::before{background:#832c43}.dia.final.cerrado{opacity:.85}
+.dia:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}.dia.final{aspect-ratio:3.2/1}}
+dialog{margin:auto;width:min(92vw,460px);max-height:88dvh;padding:44px 26px 30px;border:1px solid var(--gold);border-radius:10px;background:var(--card);color:var(--ink);text-align:center;overflow:auto}
+dialog[open]{animation:entra .5s ease}
+dialog::backdrop{background:#2a0c15b8}
+@keyframes entra{from{opacity:0;transform:translateY(30px) scale(.96)}}
+dialog.especial{background:#5d1a2c;color:#fbefe2;--head:#f7dfc0;border:3px double #c6a15e}
+h2{font:500 2.1rem/1.15 var(--serif);color:var(--head);margin-bottom:14px}
+#texto{white-space:pre-line}
+figure{margin:0 auto 20px;padding:10px 10px 6px;background:#fff;color:#4a2b33;transform:rotate(-1.5deg);box-shadow:0 8px 22px #3d0e1c30}
+figure img{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain}
+.sinfoto{display:block;width:100%;aspect-ratio:4/3}
+.sinfoto{display:grid;place-items:center;background:linear-gradient(160deg,#efdcda,#d9aeb0);font:italic 500 1.4rem var(--serif)}
+figcaption{font:italic 500 1.1rem var(--serif);padding-top:6px}
+.cupon{margin-top:20px;padding:18px;border:2px dashed var(--gold);border-radius:8px;font:500 1.45rem/1.3 var(--serif)}
+.cupon span{display:block;font:300 .8rem var(--sans)}
+.carta{padding:24px 16px;border:1px solid var(--gold);outline:1px solid var(--rose);outline-offset:4px;font:italic 500 1.3rem/1.55 var(--serif)}
+.secundario{margin-top:10px;font-size:.9rem}
+#texto.destacado{font:italic 500 1.5rem/1.35 var(--serif)}
+.cupon.regalo{position:relative;padding:26px 22px}
+.regalo::before,.regalo::after{content:"";position:absolute;top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--gold)}
+.regalo::before{left:-12px}.regalo::after{right:-12px}
+.cupon small{display:block;margin-top:12px;font:300 .75rem var(--sans)}
+.btn{display:inline-block;margin-top:20px;padding:11px 24px;border:0;border-radius:40px;background:#6b1f33;color:#fff8ee;font:400 .95rem var(--sans);text-decoration:none;cursor:pointer}
+.especial .btn{background:#f4dfb8;color:#4d1423}
+.x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:1.6rem;cursor:pointer}
+.copo{position:fixed;top:-12px;color:var(--rose);opacity:.6;pointer-events:none;animation:cae linear infinite;z-index:2}
+dialog .copo{color:#f4dfb8}
+@keyframes cae{to{transform:translate(30px,105vh) rotate(200deg)}}
+footer{text-align:center;margin-top:44px;font:italic 500 1.2rem var(--serif)}
+#prueba{display:block;margin:24px auto 0;background:none;border:1px solid var(--gold);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.copo{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <i aria-hidden="true">✦✧✦</i>
+  <h1>Nuestro primer calendario de adviento</h1>
+  <p>Para Ingrid. Diez pequeños motivos para sonreír antes de Nochebuena, con todo mi amor, Samuel.</p>
+  <p id="estado" aria-live="polite"></p>
+</header>
+<div class="grid" id="grid"></div>
+<footer>Hecho para ti, Ingrid ♥
+  <button class="btn" id="prueba" hidden></button>
+</footer>
+</main>
+<dialog id="modal" aria-labelledby="titulo">
+  <button class="x" aria-label="Cerrar">×</button>
+  <div id="cuerpo"></div>
+</dialog>
+
+<script>
+/* ========== EDITA AQUÍ ========== */
+const VISTA_PREVIA = false; // true muestra el botón para revisar todos los días
+const DIAS = {
+15:{titulo:"Nuestra primera cita",foto:"fotos/dia15-sushi.jpg",pie:"Nuestro primer sushi",texto:"No sabía que después de ese sushi mi vida cambiaría para bien."},
+16:{titulo:"Nuestra canción",texto:"Esta canción siempre me hace pensar en nosotros.",cancion:"https://open.spotify.com/track/50q2aUjWoTn6CJIfSPRJQA?si=wEOvNMUCTvCxCzHXc1S7mg&utm_source=copy-link"},
+17:{titulo:"Nuestro futuro",carta:true,texto:"Quiero pasar cada Navidad a tu lado y construir un hogar a tu lado."},
+18:{titulo:"Vale por una cita",cupon:"Válido por una ida al cine o salir al lugar que tú elijas, sin quejas.",condicion:"Solo válido si me muestras esta captura. ❤️"},
+19:{titulo:"Nuestro recuerdo",foto:"fotos/dia19-nosotros.jpg",pie:"Nosotros",texto:"Mi foto favorita de un día 19.",secundario:"Un 19 de septiembre que guardo con muchísimo cariño. De mis fotos favoritas de nosotros juntos."},
+20:{titulo:"Un regalito para ti",cupon:"Válido por un bálsamo, tinta o blush. ¡El que tú escojas, mi amor!"},
+21:{titulo:"Una pieza de baile",cupon:"Aceptaré bailar juntos si me muestras este cupón jajaja. ¡Intentaré hacerlo sin penita!"},
+22:{titulo:"Día de maquillaje",cupon:"Me dejaré maquillar como tú decidas, mi amor."},
+23:{titulo:"Carta para Ingrid",carta:true,texto:`Amo tu cabello
+en cualquiera de sus formas,
+como si cada día
+eligiera una manera distinta
+de recordarme que eres tú.
+
+Amo tu carita,
+ese paisaje pequeño
+donde siempre encuentro luz y paz.
+
+Pero más todavía
+amo la forma en que existes
+esa manera tuya
+de volver tierno
+hasta el gesto más simple.
+
+Porque todo lo que haces,
+aunque sea pequeño,
+me llega al pecho
+como si fuera hecho
+solo para mí.`},
+24:{titulo:"Sorpresa final",texto:"Mi último regalo de este calendario son unas palabras para ti.",sorpresa:"Haces que Nochebuena sea mejor y que mi vida sea perfecta. Te amo, mi vida ❤️"}
+};
+/* ========== FIN DE LA PERSONALIZACIÓN ========== */
+
+const $ = s => document.querySelector(s);
+const modal = $("#modal");
+let todo = false, vistos = [];
+try { vistos = JSON.parse(localStorage.getItem("adviento2026")) || []; } catch {}
+
+// Fecha actual en Ciudad de México, formato AAAA-MM-DD
+const hoy = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const libre = d => todo || hoy() >= `2026-12-${d}`;
+
+function pintar(){
+  $("#grid").replaceChildren(...Object.keys(DIAS).map(d => {
+    const b = document.createElement("button"), ok = libre(d);
+    b.className = "dia" + (d==24?" final":"") + (ok?"":" cerrado") + (vistos.includes(d)?" visto":"");
+    b.innerHTML = `<b>${d}</b><small>${ok ? (d==24?"Tu sorpresa final":"Abrir") : "🔒 Aún no"}</small>`;
+    b.setAttribute("aria-label", `${d} de diciembre, ${ok?"disponible":"bloqueado"}${vistos.includes(d)?", ya abierto":""}`);
+    b.onclick = () => ok ? abrir(d,b) : $("#estado").textContent = `El ${d} todavía guarda su secreto ✧`;
+    return b;
+  }));
+  const n = Object.keys(DIAS).filter(libre).length;
+  $("#estado").textContent = n ? `${n} de 10 sorpresas disponibles` : "Comenzamos el 15 de diciembre";
+}
+
+function abrir(d,b){
+  if(b.classList.contains("abriendo")) return;
+  b.classList.add("abriendo");
+  setTimeout(() => {
+    const c = DIAS[d];
+    const foto = "foto" in c ? `<figure>${c.foto ? `<img src="${c.foto}" alt="${c.pie}" loading="lazy">` : `<div class="sinfoto"></div>`}<figcaption>${c.pie}</figcaption></figure>` : "";
+    modal.className = d==24 ? "especial" : "";
+    $("#cuerpo").innerHTML = `<p>${d} de diciembre</p><h2 id="titulo">${c.titulo}</h2>${foto}${c.texto ? `<p id="texto" class="${c.carta?"carta":c.foto?"destacado":""}">${c.texto}</p>` : ""}${c.secundario ? `<p class="secundario">${c.secundario}</p>` : ""}`
+      + (c.cancion ? `<a class="btn" href="${c.cancion}" target="_blank" rel="noopener">▶ Abrir en Spotify</a>` : "")
+      + (c.cupon ? `<div class="cupon regalo"><span aria-hidden="true">✦ Cupón de regalo ✦</span>${c.cupon}${c.condicion ? `<small>${c.condicion}</small>` : ""}</div>` : "")
+      + (c.sorpresa ? `<button class="btn" id="ver">Descubrir mi sorpresa</button>` : "");
+    if(c.sorpresa) $("#ver").onclick = e => {
+      e.target.outerHTML = `<div class="cupon" role="status">${c.sorpresa}<span>✦ Con amor, Samuel ✦</span></div>`;
+      nieve(modal,30,"✦");
+    };
+    if(!vistos.includes(d)) vistos.push(d);
+    try { localStorage.setItem("adviento2026",JSON.stringify(vistos)); } catch {}
+    pintar();
+    modal.showModal();
+  }, 500);
+}
+
+function nieve(donde,n,signo){
+  for(let i=0;i<n;i++){
+    const s = document.createElement("span");
+    s.className = "copo"; s.textContent = signo; s.setAttribute("aria-hidden","true");
+    s.style.cssText = `left:${Math.random()*100}%;font-size:${6+Math.random()*9}px;animation-duration:${7+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;
+    donde.append(s);
+  }
+}
+
+$(".x").onclick = () => modal.close();
+modal.onclick = e => { if(e.target === modal) modal.close(); };
+modal.onclose = () => modal.querySelectorAll(".copo").forEach(x => x.remove());
+
+if(VISTA_PREVIA){
+  const p = $("#prueba"), rotulo = () => p.textContent = todo ? "Volver a las fechas reales" : "Vista previa: desbloquear todo";
+  p.hidden = false; rotulo();
+  p.onclick = () => { todo = !todo; rotulo(); pintar(); };
+}
+
+let ultimaFecha = hoy();
+setInterval(() => { if(hoy() !== ultimaFecha){ ultimaFecha = hoy(); pintar(); } }, 30000);
+pintar();
+nieve(document.body,18,"•");
+</script>
+</body>
+</html>
